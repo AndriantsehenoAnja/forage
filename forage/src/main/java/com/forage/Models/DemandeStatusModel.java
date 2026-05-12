@@ -19,8 +19,10 @@ public class DemandeStatusModel {
     @JoinColumn(name = "status_id")
     private StatusModel status;
 
-    private LocalDateTime dateAction;
+    @Column(name = "date_action", nullable = false)
+    private LocalDateTime dateAction = LocalDateTime.now();
 
+    @Column(name = "observations")
     private String observations;
 
     @ManyToOne

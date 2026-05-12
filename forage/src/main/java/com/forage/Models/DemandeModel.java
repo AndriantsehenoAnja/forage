@@ -16,6 +16,9 @@ public class DemandeModel {
     @ManyToOne
     @JoinColumn(name = "commune_id")
     private CommuneModel commune;
+    
+    @Column(name = "lieu")
+    private String lieu;
 
     public DemandeModel() {
     }
@@ -42,5 +45,13 @@ public class DemandeModel {
 
     public void setCommune(CommuneModel commune) {
         this.commune = commune;
+    }
+
+    public String getLieu() {
+        return lieu;
+    }
+
+    public void setLieu(String lieu) {
+        this.lieu = lieu;
     }
 }

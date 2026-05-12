@@ -31,8 +31,13 @@ INSERT INTO demande (client_id, commune_id, lieu) VALUES
 (3, 4, 'Tanambao V');
 
 INSERT INTO status (name) VALUES
-('En attente'),
-('En cours'),
-('Validé'),
-('Refusé');
+('demande recue'),
+('demande devis etude envoyee'),
+('demande devis etude acceptee'),
+('demande devis etude refusee'),
+('demande devis forage envoyee'),
+('demande devis forage acceptee'),
+('demande devis forage refusee');
+
+
 

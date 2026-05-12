@@ -1,0 +1,47 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Demande Form</title>
+    <link rel="stylesheet" href="/css/styles.css" />
+  </head>
+  <body>
+    <h2>Demande Form</h2>
+    <form th:action="@{/demandes/save}" method="post">
+      <div>
+        <label for="clientId">Client Name:</label>
+        <select id="clientId" name="clientId" required>
+          <option
+            th:each="client : ${clients}"
+            th:value="${client.id}"
+            th:text="${client.name}"
+          ></option>
+        </select>
+      </div>
+
+      <div>
+        <label for="communeId">Commune:</label>
+        <select id="communeId" name="communeId" required>
+          <option
+            th:each="commune : ${communes}"
+            th:value="${commune.id}"
+            th:text="${commune.name}"
+          ></option>
+        </select>
+      </div>
+
+      <div>
+        <label for="lieu">Lieu:</label>
+        <input type="text" id="lieu" name="lieu" required />
+      </div>
+
+      <div>
+        <label for="observation">Observation:</label>
+        <textarea id="observation" name="observation" required></textarea>
+      </div>
+
+      <button type="submit">Enregistrer la demande</button>
+    </form>
+  </body>
+</html>

@@ -1,0 +1,63 @@
+package com.forage.Controllers;
+import org.springframework.stereotype.Controller;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import com.forage.Services.DemandeService;
+import org.springframework.ui.Model;
+import com.forage.Models.DemandeModel;
+import com.forage.Services.ClientService;
+import com.forage.Repository.CommuneRepository;
+import com.forage.Repository.DemandeStatusRepository;
+import com.forage.Repository.StatusRepository;
+import com.forage.Models.DemandeStatusModel;
+import jakarta.servlet.http.HttpSession;
+import com.forage.Models.UserModel;
+@Controller
+public class DemandeController {
+
+    private final DemandeService demandeService;
+    private final ClientService clientService;
+    private final CommuneRepository communeRepository;
+    private final DemandeStatusRepository demandeStatusRepository;
+    private final StatusRepository statusRepository;
+
+    public DemandeController(DemandeService demandeService, ClientService clientService, CommuneRepository communeRepository, DemandeStatusRepository demandeStatusRepository, StatusRepository statusRepository) {
+        this.demandeService = demandeService;
+        this.clientService = clientService;
+        this.communeRepository = communeRepository;
+        this.demandeStatusRepository = demandeStatusRepository;
+        this.statusRepository = statusRepository;
+    }
+
+    @GetMapping("/demandes/form")
+    public String showDemandeForm(Model model) {
+        model.addAttribute("clients", demandeService.getAllClients());
+        model.addAttribute("communes", demandeService.getAllCommunes());
+        return "demande/form";
+    }
+
+    @PostMapping("/demandes/save")
+    @Transactional
+    public String saveDemande(@RequestParam Integer clientId, @RequestParam Integer communeId, @RequestParam String lieu, @RequestParam String observation,HttpSession session) {
+        DemandeModel demande = new DemandeModel();
+        demande.setClient(clientService.get(clientId).orElse(null));
+        demande.setCommune(communeRepository.findById(communeId).orElse(null));
+        demande.setLieu(lieu);
+
+        DemandeStatusModel status = new DemandeStatusModel();
+        status.setStatus(statusRepository.findById(1).orElse(null));
+        status.setObservations(observation);
+        status.setDemande(demande);
+        // status.setDateAction(java.time.LocalDateTime.now());
+        status.setUser((UserModel) session.getAttribute("user"));
+        try {
+            demandeService.saveDemande(demande);
+            demandeStatusRepository.save(status);
+            return "redirect:/home";
+        } catch (IllegalArgumentException e) {
+            return "redirect:/demandes/form?error=invalid";
+        }
+    }
+}

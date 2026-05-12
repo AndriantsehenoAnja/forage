@@ -51,7 +51,7 @@ CREATE TABLE demandestatus (
     id INT AUTO_INCREMENT PRIMARY KEY,
     demande_id INT NOT NULL,
     status_id INT NOT NULL,
-    dateAction DATETIME NOT NULL,
+    date_action DATETIME NOT NULL,
     observations TEXT,
     user_id INT NOT NULL,
     FOREIGN KEY (demande_id) REFERENCES demande(id),
