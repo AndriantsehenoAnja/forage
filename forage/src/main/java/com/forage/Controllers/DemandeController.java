@@ -2,19 +2,21 @@ package com.forage.Controllers;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import com.forage.Services.DemandeService;
-import org.springframework.ui.Model;
+
 import com.forage.Models.DemandeModel;
-import com.forage.Services.ClientService;
+import com.forage.Models.DemandeStatusModel;
+import com.forage.Models.UserModel;
 import com.forage.Repository.CommuneRepository;
 import com.forage.Repository.DemandeStatusRepository;
 import com.forage.Repository.StatusRepository;
-import com.forage.Models.DemandeStatusModel;
+import com.forage.Services.ClientService;
+import com.forage.Services.DemandeService;
+
 import jakarta.servlet.http.HttpSession;
-import com.forage.Models.UserModel;
 
 @Controller
 public class DemandeController {
