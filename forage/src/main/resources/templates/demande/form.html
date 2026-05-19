@@ -24,7 +24,7 @@
         <label for="communeId">Commune:</label>
         <select id="communeId" name="communeId" required>
           <option
-            th:each="commune : ${communes}"
+            th:each="commune : ${communes}" 
             th:value="${commune.id}"
             th:text="${commune.name}"
           ></option>

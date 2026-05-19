@@ -54,4 +54,9 @@ public class DemandeModel {
     public void setLieu(String lieu) {
         this.lieu = lieu;
     }
+
+    public Object map(Object object) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'map'");
+    }
 }

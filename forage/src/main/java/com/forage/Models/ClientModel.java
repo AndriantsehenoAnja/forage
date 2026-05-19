@@ -18,7 +18,8 @@ public class ClientModel {
 
 	private String address;
 
-	public ClientModel() {}
+	public ClientModel() {
+	}
 
 	public Integer getId() {
 		return id;

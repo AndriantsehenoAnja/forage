@@ -47,7 +47,7 @@ CREATE TABLE status (
     name VARCHAR(255) NOT NULL UNIQUE
 );
 
-CREATE TABLE demandestatus (
+CREATE TABLE demandestatus (    
     id INT AUTO_INCREMENT PRIMARY KEY,
     demande_id INT NOT NULL,
     status_id INT NOT NULL,

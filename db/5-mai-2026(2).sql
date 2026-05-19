@@ -18,7 +18,7 @@ INSERT INTO commune (name, district_id) VALUES
 INSERT INTO users (username, password) VALUES
 ('admin', '1234'),
 ('agent1', '1234'),
-('agent2', '1234');
+('agent2', '1234'); 
 
 INSERT INTO client (name, email, contact, address) VALUES
 ('Rakoto Jean', 'rakoto@gmail.com', '0341234567', 'Antananarivo'),

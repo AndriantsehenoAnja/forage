@@ -1,4 +1,5 @@
 package com.forage.Controllers;
+
 import org.springframework.stereotype.Controller;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -14,6 +15,7 @@ import com.forage.Repository.StatusRepository;
 import com.forage.Models.DemandeStatusModel;
 import jakarta.servlet.http.HttpSession;
 import com.forage.Models.UserModel;
+
 @Controller
 public class DemandeController {
 
@@ -23,12 +25,33 @@ public class DemandeController {
     private final DemandeStatusRepository demandeStatusRepository;
     private final StatusRepository statusRepository;
 
-    public DemandeController(DemandeService demandeService, ClientService clientService, CommuneRepository communeRepository, DemandeStatusRepository demandeStatusRepository, StatusRepository statusRepository) {
+    public DemandeController(DemandeService demandeService, ClientService clientService,
+            CommuneRepository communeRepository, DemandeStatusRepository demandeStatusRepository,
+            StatusRepository statusRepository) {
         this.demandeService = demandeService;
         this.clientService = clientService;
         this.communeRepository = communeRepository;
         this.demandeStatusRepository = demandeStatusRepository;
         this.statusRepository = statusRepository;
+    }
+
+    @GetMapping("/demandes/details")
+    public String details(@RequestParam("demandeId") Integer id, Model model) {
+        model.addAttribute("demande", demandeStatusRepository.findByDemandeId(id));
+        return "demande/detail";
+    }
+
+    @GetMapping("/demande/index")
+    public String index(Model model) {
+        model.addAttribute("demandes", demandeService.getAllDemandes());
+        return "demande/index";
+    }
+
+    @GetMapping("/demandes/delete")
+    public String delete(@RequestParam("demandeId") Integer id, Model model) {
+        demandeService.deleteDemande(id);
+        model.addAttribute("demandes", demandeService.getAllDemandes());
+        return "demande/index";
     }
 
     @GetMapping("/demandes/form")
@@ -40,7 +63,8 @@ public class DemandeController {
 
     @PostMapping("/demandes/save")
     @Transactional
-    public String saveDemande(@RequestParam Integer clientId, @RequestParam Integer communeId, @RequestParam String lieu, @RequestParam String observation,HttpSession session) {
+    public String saveDemande(@RequestParam Integer clientId, @RequestParam Integer communeId,
+            @RequestParam String lieu, @RequestParam String observation, HttpSession session) {
         DemandeModel demande = new DemandeModel();
         demande.setClient(clientService.get(clientId).orElse(null));
         demande.setCommune(communeRepository.findById(communeId).orElse(null));

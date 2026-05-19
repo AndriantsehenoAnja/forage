@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Liste des Demandes</title>
+    <link rel="stylesheet" href="/css/styles.css" />
+  </head>
+  <body>
+    <a href="/demandes/form">Faire une demande</a>
+    <h1>Liste des Demandes</h1>
+    <table>
+      <thead>
+        <tr>
+          <th>Lieu</th>
+          <th>Client</th>
+          <th>Commune</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- On boucle sur la liste "demandes" envoyée par le contrôleur -->
+        <tr th:each="item : ${demandes}">
+          <!-- Affichage du lieu -->
+          <td th:text="${item.lieu}">Lieu par défaut</td>
+
+          <!-- Affichage du nom du client (si relation ManyToOne) -->
+          <td th:text="${item.client != null ? item.client.name : 'N/A'}">
+            Client
+          </td>
+
+          <!-- Affichage de la commune (si relation ManyToOne) -->
+          <td th:text="${item.commune != null ? item.commune.name : 'N/A'}">
+            Commune
+          </td>
+
+          <td>
+            <!-- Exemple de lien vers le détail ou la création de devis -->
+            <a th:href="@{/demandes/delete(demandeId=${item.id})}">delete</a>
+            <a th:href="@{/demandes/details(demandeId=${item.id})}"
+              >voir detail</a
+            >
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </body>
+</html>

@@ -1,0 +1,163 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Création Devis</title>
+    <link rel="stylesheet" href="/css/styles.css" />
+  </head>
+  <body>
+    <h2>Créer un devis</h2>
+
+    <form>
+      <div>
+        <label for="demande">Entrer l'ID de la demande :</label>
+        <input type="number" id="demande" name="demande" required />
+        <span
+          id="status-message"
+          style="margin-left: 10px; font-weight: bold"
+        ></span>
+
+        <br /><br />
+
+        <label for="status">Sélectionnez le type de devis :</label>
+        <select name="status" id="status">
+          <option
+            th:each="types : ${typesDevis}"
+            th:value="${types.id}"
+            th:text="${types.name}"
+            th:id="'type-' + ${types.id}"
+          ></option>
+        </select>
+        <label for="datetime">Entrer la date et l'heure :</label>
+        <input type="datetime-local" id="datetime" name="datetime" required />
+      </div>
+
+      <!-- Zone d'affichage des détails de la demande (cachée par défaut) -->
+      <div
+        id="demande-info"
+        style="
+          display: none;
+          margin-top: 15px;
+          border: 1px solid #ccc;
+          padding: 10px;
+          border-radius: 5px;
+        "
+      >
+        <h3>Détails de la demande</h3>
+        <p><strong>Client :</strong> <span id="info-client"></span></p>
+        <p><strong>Commune :</strong> <span id="info-commune"></span></p>
+        <p><strong>Lieu :</strong> <span id="info-lieu"></span></p>
+      </div>
+    </form>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        const demandeInput = document.getElementById("demande");
+        const statusMessage = document.getElementById("status-message");
+        const demandeInfoDiv = document.getElementById("demande-info");
+
+        // Les spans pour afficher les données
+        const infoClient = document.getElementById("info-client");
+        const infoCommune = document.getElementById("info-commune");
+        const infoLieu = document.getElementById("info-lieu");
+
+        demandeInput.addEventListener("change", function () {
+          const id = this.value;
+
+          if (!id) {
+            resetInfo();
+            return;
+          }
+
+          statusMessage.style.color = "orange";
+          statusMessage.textContent = "Vérification...";
+
+          // Premier appel AJAX : Récupérer la demande
+          fetch(`/api/demandes/${id}`)
+            .then((response) => {
+              if (!response.ok) {
+                throw new Error("Demande introuvable");
+              }
+              return response.json();
+            })
+            .then((demande) => {
+              // Si la demande existe, on affiche les données textuelles
+              statusMessage.style.color = "green";
+              statusMessage.textContent = "✓ Demande valide";
+
+              infoClient.textContent = demande.client
+                ? demande.client.name || "Client #" + demande.client.id
+                : "N/A";
+              infoCommune.textContent = demande.commune
+                ? demande.commune.name || "Commune #" + demande.commune.id
+                : "N/A";
+              infoLieu.textContent = demande.lieu || "Non spécifié";
+
+              demandeInfoDiv.style.display = "block";
+
+              // Second appel AJAX : Vérifier le statut pour le type de devis
+              fetch(`/api/demandes/status/${id}`)
+                .then((response) => {
+                  if (!response.ok) {
+                    throw new Error("Impossible de récupérer le statut");
+                  }
+                  return response.json();
+                })
+                .then((statusObj) => {
+                  const optionAMasquer = document.getElementById("type-2");
+                  if (optionAMasquer) {
+                    // Si le statut de la demande a un ID inférieur à 4, on cache l'option
+                    if (statusObj && statusObj.id < 4) {
+                      optionAMasquer.style.display = "none";
+
+                      // Sécurité : Si l'option "type-2" était sélectionnée, on remet à la première option
+                      const selectElement = document.getElementById("status");
+                      if (selectElement.value === "2") {
+                        selectElement.selectedIndex = 0;
+                      }
+                    } else {
+                      optionAMasquer.style.display = "block";
+                    }
+                  }
+                })
+                .catch((err) => {
+                  console.error("Erreur statut:", err);
+                  // En cas d'erreur de statut, par sécurité, on réaffiche l'option
+                  const optionAMasquer = document.getElementById("type-2");
+                  if (optionAMasquer) optionAMasquer.style.display = "block";
+                });
+            })
+            .catch((error) => {
+              // Si la demande globale n'existe pas ou erreur réseau
+              statusMessage.style.color = "red";
+              statusMessage.textContent = "✗ Demande introuvable";
+              resetInfo();
+            });
+        });
+
+        // Fonction pour réinitialiser le formulaire à l'état d'origine
+        function resetInfo() {
+          demandeInfoDiv.style.display = "none";
+          infoClient.textContent = "";
+          infoCommune.textContent = "";
+          infoLieu.textContent = "";
+
+          // Correction : On s'assure que l'option type-2 revient visible si le champ est vidé ou erroné
+          const optionAMasquer = document.getElementById("type-2");
+          if (optionAMasquer) {
+            optionAMasquer.style.display = "block";
+          }
+        }
+      });
+
+      const now = new Date();
+
+      const offset = now.getTimezoneOffset();
+      const localDate = new Date(now.getTime() - offset * 60000);
+      document.getElementById("datetime").value = localDate
+        .toISOString()
+        .slice(0, 16);
+    </script>
+  </body>
+</html>

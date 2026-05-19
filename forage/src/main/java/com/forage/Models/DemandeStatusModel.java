@@ -13,7 +13,7 @@ public class DemandeStatusModel {
 
     @ManyToOne
     @JoinColumn(name = "demande_id")
-    private DemandeModel demande; 
+    private DemandeModel demande;
 
     @ManyToOne
     @JoinColumn(name = "status_id")
@@ -29,18 +29,54 @@ public class DemandeStatusModel {
     @JoinColumn(name = "user_id")
     private UserModel user;
 
-    public DemandeStatusModel() {}
+    public DemandeStatusModel() {
+    }
 
-    public Integer getId() { return id; }
-    public void setId(Integer id) { this.id = id; }
-    public DemandeModel getDemande() { return demande; }
-    public void setDemande(DemandeModel demande) { this.demande = demande; }
-    public StatusModel getStatus() { return status; }
-    public void setStatus(StatusModel status) { this.status = status; }
-    public LocalDateTime getDateAction() { return dateAction; }
-    public void setDateAction(LocalDateTime dateAction) { this.dateAction = dateAction; }
-    public String getObservations() { return observations; }
-    public void setObservations(String observations) { this.observations = observations; }
-    public UserModel getUser() { return user; }
-    public void setUser(UserModel user) { this.user = user; }
+    public Integer getId() {
+        return id;
+    }
+
+    public void setId(Integer id) {
+        this.id = id;
+    }
+
+    public DemandeModel getDemande() {
+        return demande;
+    }
+
+    public void setDemande(DemandeModel demande) {
+        this.demande = demande;
+    }
+
+    public StatusModel getStatus() {
+        return status;
+    }
+
+    public void setStatus(StatusModel status) {
+        this.status = status;
+    }
+
+    public LocalDateTime getDateAction() {
+        return dateAction;
+    }
+
+    public void setDateAction(LocalDateTime dateAction) {
+        this.dateAction = dateAction;
+    }
+
+    public String getObservations() {
+        return observations;
+    }
+
+    public void setObservations(String observations) {
+        this.observations = observations;
+    }
+
+    public UserModel getUser() {
+        return user;
+    }
+
+    public void setUser(UserModel user) {
+        this.user = user;
+    }
 }
