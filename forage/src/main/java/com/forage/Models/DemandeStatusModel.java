@@ -20,7 +20,7 @@ public class DemandeStatusModel {
     private StatusModel status;
 
     @Column(name = "date_action", nullable = false)
-    private LocalDateTime dateAction = LocalDateTime.now();
+    private LocalDateTime dateAction;
 
     @Column(name = "observations")
     private String observations;

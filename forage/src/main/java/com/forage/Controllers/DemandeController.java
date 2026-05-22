@@ -66,7 +66,7 @@ public class DemandeController {
     @PostMapping("/demandes/save")
     @Transactional
     public String saveDemande(@RequestParam Integer clientId, @RequestParam Integer communeId,
-            @RequestParam String lieu, @RequestParam String observation, HttpSession session) {
+            @RequestParam String lieu, @RequestParam String observation, HttpSession session, java.time.LocalDateTime date_action) {
         DemandeModel demande = new DemandeModel();
         demande.setClient(clientService.get(clientId).orElse(null));
         demande.setCommune(communeRepository.findById(communeId).orElse(null));
@@ -76,7 +76,7 @@ public class DemandeController {
         status.setStatus(statusRepository.findById(1).orElse(null));
         status.setObservations(observation);
         status.setDemande(demande);
-        // status.setDateAction(java.time.LocalDateTime.now());
+        status.setDateAction(date_action);
         status.setUser((UserModel) session.getAttribute("user"));
         try {
             demandeService.saveDemande(demande);

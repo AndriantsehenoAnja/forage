@@ -2,34 +2,37 @@ package com.forage.Controllers;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
-import jakarta.servlet.http.HttpSession;
-import org.springframework.ui.Model;
-
-import com.forage.Services.DemandeService;
-import com.forage.Repository.*;
 import com.forage.DTO.DevisForm;
 import com.forage.DTO.LigneDevisDTO;
-import com.forage.Models.*;
+import com.forage.Models.DemandeModel;
+import com.forage.Models.DemandeStatusModel;
+import com.forage.Models.StatusModel;
+import com.forage.Repository.TypeDevisRepository;
+import com.forage.Services.DemandeService;
+import com.forage.Services.DevisService;
+
+import jakarta.servlet.http.HttpSession;
 
 @Controller
 public class DevisController {
     private final DemandeService demandeService;
     private final TypeDevisRepository typeDevisRepository;
-
-    public DevisController(DemandeService demandeService, TypeDevisRepository typeDevisRepository) {
+    private final DevisService devisService;
+    public DevisController(DemandeService demandeService, TypeDevisRepository typeDevisRepository,DevisService devisService) {
         this.demandeService = demandeService;
         this.typeDevisRepository = typeDevisRepository;
+        this.devisService = devisService;
     }
 
     @PostMapping("/devis/save")
-    public String enregistrerDevis(@ModelAttribute DevisForm devisForm) {
+    public String enregistrerDevis(@ModelAttribute DevisForm devisForm,HttpSession session) {
         
         // Exemple de récupération des données principales :
         System.out.println("ID de la Demande : " + devisForm.getDemande());
@@ -45,7 +48,7 @@ public class DevisController {
         }
         
         // Ici, vous appliquez votre logique (Sauvegarde en BDD via vos services)
-        
+        devisService.saveDevis(devisForm,session);
         return "redirect:/devis/form"; // Redirection après soumission réussie
     }
 

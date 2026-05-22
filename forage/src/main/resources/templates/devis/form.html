@@ -31,9 +31,16 @@
         </select>
         <label for="datetime">Entrer la date et l'heure :</label>
         <input type="datetime-local" id="datetime" name="datetime" required />
+
+        <label for="observations">Observations :</label>
+        <textarea
+          id="observations"
+          name="observations"
+          rows="4"
+          cols="50"
+        ></textarea>
       </div>
 
-      <!-- Zone d'affichage des détails de la demande (cachée par défaut) -->
       <div
         id="demande-info"
         style="
@@ -58,6 +65,7 @@
           <th>description</th>
           <th>montant</th>
           <th>Action</th>
+          <th>totale</th>
         </tr>
       </table>
       <button type="submit">creer le devis</button>
@@ -68,28 +76,47 @@
       function ajoutContenu() {
         const contenuDevis = document.getElementById("contenuDevis");
 
-        // 1. Récupérer tous les inputs actuellement dans le tableau
         const inputs = contenuDevis.querySelectorAll("input");
 
-        // 2. Vérifier si l'un d'entre eux est vide
         for (let input of inputs) {
           if (input.value.trim() === "") {
             alert(
               "Veuillez remplir tous les champs existants avant d'ajouter une nouvelle ligne.",
             );
-            input.focus(); // Met le curseur sur le champ vide pour aider l'utilisateur
-            return; // Arrête la fonction ici, la ligne n'est pas ajoutée
+            input.focus();
+            return;
           }
         }
         const index = contenuDevis.rows.length - 1;
         const newRow = contenuDevis.insertRow(-1);
+
         newRow.innerHTML = `
-          <td><input type="text" name="lignes[${index}].name" /></td>
-          <td><input type="number" name="lignes[${index}].quantite" /></td>
+          <td><input type="text" name="lignes[${index}].name" required /></td>
+          <td><input type="number" name="lignes[${index}].quantite" value="0" min="0" required /></td>
           <td><input type="text" name="lignes[${index}].description" /></td>
-          <td><input type="number" name="lignes[${index}].montant" /></td>
-          <td><button onclick="supprimerLigne(this)">Supprimer</button></td>
+          <td><input type="number" name="lignes[${index}].montant" value="0" min="0" step="0.01" required /></td>
+          <td class="row-total">0.00</td>
+          <td><button type="button" onclick="supprimerLigne(this)">Supprimer</button></td>
         `;
+
+        const qtyInput = newRow.querySelector(
+          `input[name="lignes[${index}].quantite"]`,
+        );
+        const priceInput = newRow.querySelector(
+          `input[name="lignes[${index}].montant"]`,
+        );
+        const totalCell = newRow.querySelector(".row-total");
+
+        function calculerTotalLigne() {
+          const qty = parseInt(qtyInput.value) || 0;
+          const price = parseFloat(priceInput.value) || 0;
+          const total = qty * price;
+
+          totalCell.textContent = total.toFixed(2);
+        }
+
+        qtyInput.addEventListener("input", calculerTotalLigne);
+        priceInput.addEventListener("input", calculerTotalLigne);
         contenuDevis.appendChild(newRow);
       }
 
@@ -119,7 +146,6 @@
           statusMessage.style.color = "orange";
           statusMessage.textContent = "Vérification...";
 
-          // Premier appel AJAX : Récupérer la demande
           fetch(`/api/demandes/${id}`)
             .then((response) => {
               if (!response.ok) {
@@ -128,7 +154,6 @@
               return response.json();
             })
             .then((demande) => {
-              // Si la demande existe, on affiche les données textuelles
               statusMessage.style.color = "green";
               statusMessage.textContent = "✓ Demande valide";
 
@@ -142,7 +167,6 @@
 
               demandeInfoDiv.style.display = "block";
 
-              // Second appel AJAX : Vérifier le statut pour le type de devis
               fetch(`/api/demandes/status/${id}`)
                 .then((response) => {
                   if (!response.ok) {
@@ -153,11 +177,9 @@
                 .then((statusObj) => {
                   const optionAMasquer = document.getElementById("type-2");
                   if (optionAMasquer) {
-                    // Si le statut de la demande a un ID inférieur à 4, on cache l'option
                     if (statusObj && statusObj.id < 4) {
                       optionAMasquer.style.display = "none";
 
-                      // Sécurité : Si l'option "type-2" était sélectionnée, on remet à la première option
                       const selectElement = document.getElementById("status");
                       if (selectElement.value === "2") {
                         selectElement.selectedIndex = 0;
@@ -169,27 +191,23 @@
                 })
                 .catch((err) => {
                   console.error("Erreur statut:", err);
-                  // En cas d'erreur de statut, par sécurité, on réaffiche l'option
                   const optionAMasquer = document.getElementById("type-2");
                   if (optionAMasquer) optionAMasquer.style.display = "block";
                 });
             })
             .catch((error) => {
-              // Si la demande globale n'existe pas ou erreur réseau
               statusMessage.style.color = "red";
               statusMessage.textContent = "✗ Demande introuvable";
               resetInfo();
             });
         });
 
-        // Fonction pour réinitialiser le formulaire à l'état d'origine
         function resetInfo() {
           demandeInfoDiv.style.display = "none";
           infoClient.textContent = "";
           infoCommune.textContent = "";
           infoLieu.textContent = "";
 
-          // Correction : On s'assure que l'option type-2 revient visible si le champ est vidé ou erroné
           const optionAMasquer = document.getElementById("type-2");
           if (optionAMasquer) {
             optionAMasquer.style.display = "block";

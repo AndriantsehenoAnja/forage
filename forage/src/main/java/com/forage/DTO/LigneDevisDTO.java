@@ -1,10 +1,12 @@
 package com.forage.DTO;
 
+import java.math.BigDecimal;
+
 public class LigneDevisDTO {
     private String name;
     private Integer quantite;
     private String description;
-    private Double montant;
+    private BigDecimal montant;
 
     // Constructeur vide obligatoire pour Spring
     public LigneDevisDTO() {}
@@ -19,6 +21,6 @@ public class LigneDevisDTO {
     public String getDescription() { return description; }
     public void setDescription(String description) { this.description = description; }
 
-    public Double getMontant() { return montant; }
-    public void setMontant(Double montant) { this.montant = montant; }
+    public BigDecimal getMontant() { return montant; }
+    public void setMontant(BigDecimal montant) { this.montant = montant; }
 }

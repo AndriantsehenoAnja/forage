@@ -40,8 +40,21 @@
         <label for="observation">Observation:</label>
         <textarea id="observation" name="observation" required></textarea>
       </div>
-
+      <div>
+        <label for="date_action">date :</label>
+        <input type="datetime-local" name="date_action" id="date_action" required />
+      </div>
       <button type="submit">Enregistrer la demande</button>
     </form>
+
+    <script>
+      const now = new Date();
+
+      const offset = now.getTimezoneOffset();
+      const localDate = new Date(now.getTime() - offset * 60000);
+      document.getElementById("date_action").value = localDate
+        .toISOString()
+        .slice(0, 16);
+    </script>
   </body>
 </html>
