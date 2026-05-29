@@ -6,4 +6,5 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface DevisRepository extends JpaRepository<DevisModel, Integer> {
+    DevisModel findFirstByDemandeIdOrderByIdDesc(Integer demandeId);
 }

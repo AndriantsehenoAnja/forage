@@ -1,0 +1,282 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Modification Devis</title>
+    <link rel="stylesheet" href="/css/styles.css" />
+  </head>
+  <body>
+    <h2>Modification Statut & Devis</h2>
+
+    <form th:action="@{/devis/modif}" method="POST" id="devisForm">
+      <div>
+        <label for="demande">Entrer l'ID de la demande :</label>
+        <input type="number" id="demande" name="demande" required />
+        <span id="status-message" style="margin-left: 10px; font-weight: bold"></span>
+
+        <br /><br />
+
+        <label for="status">Sélectionnez le type de devis :</label>
+        <select name="status" id="status">
+          <option
+            th:each="types : ${typesDevis}"
+            th:value="${types.id}"
+            th:text="${types.name}"
+            th:id="'type-' + ${types.id}"
+          ></option>
+        </select>
+        
+        <br /><br />
+        
+        <label for="datetime">Entrer la date et l'heure :</label>
+        <input type="datetime-local" id="datetime" name="datetime" required />
+
+        <br /><br />
+
+        <label for="observations">Observations :</label>
+        <textarea id="observations" name="observations" rows="4" cols="50"></textarea>
+      </div>
+
+      <div
+        id="demande-info"
+        style="
+          display: none;
+          margin-top: 15px;
+          border: 1px solid #ccc;
+          padding: 10px;
+          border-radius: 5px;
+        "
+      >
+        <h3>Détails de la demande</h3>
+        <p><strong>Client :</strong> <span id="info-client"></span></p>
+        <p><strong>Commune :</strong> <span id="info-commune"></span></p>
+        <p><strong>Lieu :</strong> <span id="info-lieu"></span></p>
+      </div>
+
+      <h3>Contenu de devis</h3>
+      <table border="1" id="contenuDevis">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Quantité</th>
+            <th>Description</th>
+            <th>Montant</th>
+            <th>Totale</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="corpsDevis"></tbody>
+      </table>
+      <br />
+      <button type="button" onclick="ajoutContenu()">Ajouter Contenu</button>
+      <hr />
+      <button type="submit">Enregistrer les modifications</button>
+    </form>
+
+    <script>
+      // Fonction utilitaire pour créer et injecter une ligne (commune à l'ajout et à la modification)
+      function creerLigneTableau(name = "", quantite = 0, description = "", montant = 0) {
+        const corpsDevis = document.getElementById("corpsDevis");
+        const index = corpsDevis.rows.length; // Calcule l'index basé sur le nombre de lignes réelles
+        
+        const newRow = corpsDevis.insertRow(-1);
+        const totalInitial = (quantite * montant).toFixed(2);
+
+        newRow.innerHTML = `
+          <td><input type="text" name="lignes[${index}].name" value="${name}" required /></td>
+          <td><input type="number" name="lignes[${index}].quantite" value="${quantite}" min="0" required /></td>
+          <td><input type="text" name="lignes[${index}].description" value="${description}" /></td>
+          <td><input type="number" name="lignes[${index}].montant" value="${montant}" min="0" step="0.01" required /></td>
+          <td class="row-total">${totalInitial}</td>
+          <td><button type="button" onclick="supprimerLigne(this)">Supprimer</button></td>
+        `;
+
+        const qtyInput = newRow.querySelector(`input[name="lignes[${index}].quantite"]`);
+        const priceInput = newRow.querySelector(`input[name="lignes[${index}].montant"]`);
+        const totalCell = newRow.querySelector(".row-total");
+
+        function calculerTotalLigne() {
+          const qty = parseInt(qtyInput.value) || 0;
+          const price = parseFloat(priceInput.value) || 0;
+          const total = qty * price;
+          totalCell.textContent = total.toFixed(2);
+        }
+
+        qtyInput.addEventListener("input", calculerTotalLigne);
+        priceInput.addEventListener("input", calculerTotalLigne);
+      }
+
+      function ajoutContenu() {
+        const corpsDevis = document.getElementById("corpsDevis");
+        const inputs = corpsDevis.querySelectorAll("input");
+
+        // Validation : empêcher d'ajouter si une cellule existante est vide
+        for (let input of inputs) {
+          if (input.value.trim() === "") {
+            alert("Veuillez remplir tous les champs existants avant d'ajouter une nouvelle ligne.");
+            input.focus();
+            return;
+          }
+        }
+        
+        // Appelle la fonction de création avec les valeurs par défaut (vides)
+        creerLigneTableau();
+      }
+
+      function supprimerLigne(button) {
+        const row = button.closest("tr");
+        row.parentNode.removeChild(row);
+        
+        // Optionnel : Ré-indexer les lignes restantes si nécessaire pour Spring Boot
+        reindexerLignes();
+      }
+
+      function reindexerLignes() {
+        const rows = document.getElementById("corpsDevis").rows;
+        for (let i = 0; i < rows.length; i++) {
+          const inputs = rows[i].querySelectorAll("input");
+          if(inputs.length >= 4) {
+            inputs[0].name = `lignes[${i}].name`;
+            inputs[1].name = `lignes[${i}].quantite`;
+            inputs[2].name = `lignes[${i}].description`;
+            inputs[3].name = `lignes[${i}].montant`;
+          }
+        }
+      }
+
+      document.addEventListener("DOMContentLoaded", function () {
+        const demandeInput = document.getElementById("demande");
+        const statusMessage = document.getElementById("status-message");
+        const demandeInfoDiv = document.getElementById("demande-info");
+
+        const infoClient = document.getElementById("info-client");
+        const infoCommune = document.getElementById("info-commune");
+        const infoLieu = document.getElementById("info-lieu");
+        
+        const selectStatus = document.getElementById("status");
+        const txtObservations = document.getElementById("observations");
+        const txtDatetime = document.getElementById("datetime");
+
+        demandeInput.addEventListener("change", function () {
+          const id = this.value;
+
+          if (!id) {
+            resetInfo();
+            return;
+          }
+
+          statusMessage.style.color = "orange";
+          statusMessage.textContent = "Vérification...";
+
+          fetch(`/api/demandes/modif/${id}`)
+            .then((response) => {
+              if (!response.ok) {
+                throw new Error("Demande introuvable");
+              }
+              return response.json();
+            })
+            .then((data) => {
+              // 'data' est votre objet 'DemadeEndInfo' du Back-end
+              
+              if (!data.demandeModel) {
+                throw new Error("Données de la demande invalides");
+              }
+
+              statusMessage.style.color = "green";
+              statusMessage.textContent = "✓ Demande et Devis trouvés";
+
+              // 1. Remplissage des informations de la demande
+              const demande = data.demandeModel;
+              infoClient.textContent = demande.client ? (demande.client.name || "Client #" + demande.client.id) : "N/A";
+              infoCommune.textContent = demande.commune ? (demande.commune.name || "Commune #" + demande.commune.id) : "N/A";
+              infoLieu.textContent = demande.lieu || "Non spécifié";
+              demandeInfoDiv.style.display = "block";
+
+              // 2. Nettoyer l'ancien tableau avant de charger le nouveau contenu de devis
+              document.getElementById("corpsDevis").innerHTML = "";
+
+              // 3. Remplissage des données liées au Devis existant (s'il existe)
+              if (data.devisModel) {
+                const devis = data.devisModel;
+                
+                // Pré-sélectionner le type de devis (si présent)
+                if (devis.status) { // ou devis.typeDevis selon votre propriété réelle
+                  selectStatus.value = devis.status; 
+                }
+                
+                // Remplir les observations
+                txtObservations.value = devis.observations || "";
+                
+                // Remplir la date enregistrée dans le devis si elle existe
+                if (devis.dateCreation) {
+                  // Format attendu pour input datetime-local : yyyy-MM-ddTHH:mm
+                  txtDatetime.value = devis.dateCreation.substring(0, 16);
+                }
+              }
+
+              // 4. Masquer l'option de type si le statut de la demande l'impose (votre règle métier < 4)
+              if (data.demandeStatusModel && data.demandeStatusModel.status) {
+                const statusObj = data.demandeStatusModel.status;
+                const optionAMasquer = document.getElementById("type-2");
+                if (optionAMasquer) {
+                  if (statusObj.id < 4) {
+                    optionAMasquer.style.display = "none";
+                    if (selectStatus.value === "2") selectStatus.selectedIndex = 0;
+                  } else {
+                    optionAMasquer.style.display = "block";
+                  }
+                }
+              }
+
+              // 5. Générer dynamiquement les lignes du tableau avec le contenu du devis reçu
+              // Note: Attention dans votre code Java, 'DevisContenuModel' gère un objet ou une liste ? 
+              // Si c'est une liste d'éléments (plus probable pour un tableau), on boucle dessus. 
+              // Ici j'ai adapté au cas où c'est une liste ou un seul élément.
+              if (data.devisContenuModel) {
+                // Si c'est une liste d'objets :
+                if (Array.isArray(data.devisContenuModel)) {
+                  data.devisContenuModel.forEach(item => {
+                    creerLigneTableau(item.name, item.quantity, item.description, item.montant);
+                  });
+                } else {
+                  // Si c'est un objet unique (comme écrit dans votre contrôleur) :
+                  const item = data.devisContenuModel;
+                  creerLigneTableau(item.name, item.quantity, item.description, item.montant);
+                }
+              }
+            })
+            .catch((error) => {
+              statusMessage.style.color = "red";
+              statusMessage.textContent = "✗ Données introuvables ou erreur";
+              resetInfo();
+            });
+        });
+
+        function resetInfo() {
+          demandeInfoDiv.style.display = "none";
+          infoClient.textContent = "";
+          infoCommune.textContent = "";
+          infoLieu.textContent = "";
+          txtObservations.value = "";
+          document.getElementById("corpsDevis").innerHTML = "";
+
+          const optionAMasquer = document.getElementById("type-2");
+          if (optionAMasquer) {
+            optionAMasquer.style.display = "block";
+          }
+          initDefaultDate();
+        }
+      });
+
+      function initDefaultDate() {
+        const now = new Date();
+        const offset = now.getTimezoneOffset();
+        const localDate = new Date(now.getTime() - offset * 60000);
+        document.getElementById("datetime").value = localDate.toISOString().slice(0, 16);
+      }
+      
+      initDefaultDate();
+    </script>
+  </body>
+</html>

@@ -17,6 +17,12 @@ import com.forage.Models.StatusModel;
 import com.forage.Repository.TypeDevisRepository;
 import com.forage.Services.DemandeService;
 import com.forage.Services.DevisService;
+import com.forage.Models.DevisContenuModel;
+import com.forage.Models.DevisModel;
+import com.forage.Repository.DevisRepository;
+import com.forage.Repository.DevisContenuRepository;
+import com.forage.Repository.DemandeStatusRepository;
+import com.forage.DTO.DemadeEndInfo;
 
 import jakarta.servlet.http.HttpSession;
 
@@ -31,6 +37,30 @@ public class DevisController {
         this.devisService = devisService;
     }
 
+    @GetMapping("/api/demandes/modif/{id}")
+    @ResponseBody
+    public ResponseEntity<DemadeEndInfo> getDemandeInfoForModification(@PathVariable Integer id) {
+        DemadeEndInfo info = new DemadeEndInfo();
+        
+        // Récupérer la demande
+        demandeService.getDemandeById(id).ifPresent(info::setDemandeModel);
+        
+        // Récupérer le status de la demande
+        demandeService.findFirstByDemandeIdOrderByDateActionDesc(id)
+                      .ifPresent(info::setDemandeStatusModel);
+        
+                      
+        // Récupérer le devis associé à la demande
+        DevisModel devis = devisService.findFirstByDemandeIdOrderByIdDesc(id);
+        if (devis != null) {
+            info.setDevisModel(devis);
+            // Récupérer le contenu du devis
+            DevisContenuModel contenu = devisService.getDevisContenuByDevisId(devis.getId());
+            info.setDevisContenuModel(contenu);
+        }
+        
+        return ResponseEntity.ok(info);
+    }
     @PostMapping("/devis/save")
     public String enregistrerDevis(@ModelAttribute DevisForm devisForm,HttpSession session) {
         

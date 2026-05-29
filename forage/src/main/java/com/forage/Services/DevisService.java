@@ -37,6 +37,14 @@ public class DevisService {
         this.typeDevisRepository = typeDevisRepository;
     }
 
+
+    public DevisModel findFirstByDemandeIdOrderByIdDesc(Integer demandeId) {
+        return devisRepository.findFirstByDemandeIdOrderByIdDesc(demandeId);
+    }
+
+    public DevisContenuModel getDevisContenuByDevisId(Integer devisId) {
+        return devisContenuRepository.findByDevisId(devisId).stream().findFirst().orElse(null);
+    }
     @Transactional
     public void saveDevis(DevisForm devisForm,HttpSession session){
         DevisModel newdevis = new DevisModel();
