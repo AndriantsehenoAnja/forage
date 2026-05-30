@@ -1,5 +1,7 @@
 package com.forage.Controllers;
 
+import java.io.ObjectInputFilter.Status;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -23,20 +25,41 @@ import com.forage.Repository.DevisRepository;
 import com.forage.Repository.DevisContenuRepository;
 import com.forage.Repository.DemandeStatusRepository;
 import com.forage.DTO.DemadeEndInfo;
+import com.forage.Repository.StatusRepository;
 
 import jakarta.servlet.http.HttpSession;
 
 @Controller
 public class DevisController {
+    private final StatusRepository statusRepository;
+    private final DemandeStatusRepository demandeStatusRepository;  
     private final DemandeService demandeService;
     private final TypeDevisRepository typeDevisRepository;
     private final DevisService devisService;
-    public DevisController(DemandeService demandeService, TypeDevisRepository typeDevisRepository,DevisService devisService) {
+    public DevisController(DemandeService demandeService, TypeDevisRepository typeDevisRepository,
+        DevisService devisService, DemandeStatusRepository demandeStatusRepository, StatusRepository statusRepository) {
         this.demandeService = demandeService;
         this.typeDevisRepository = typeDevisRepository;
         this.devisService = devisService;
+        this.demandeStatusRepository = demandeStatusRepository;
+        this.statusRepository = statusRepository;
     }
 
+    @PostMapping("/devis/modif")
+    public String modifierDevis(@ModelAttribute DevisForm devisForm,HttpSession session) {
+        if(devisForm.getStatus()==2 || devisForm.getStatus()==5){
+            devisService.saveDevis(devisForm, session,2);
+        }else{
+        DemandeStatusModel demandeStatus = new DemandeStatusModel();
+        demandeStatus.setDemande(demandeService.getDemandeById(devisForm.getDemande()).orElse(null));
+        demandeStatus.setStatus(statusRepository.findById(devisForm.getStatus()).orElse(null));
+        demandeStatus.setDateAction(devisForm.getDatetime());
+        demandeStatus.setObservations(devisForm.getObservations());
+        demandeStatus.setUser((com.forage.Models.UserModel) session.getAttribute("user"));
+        demandeStatusRepository.save(demandeStatus);
+        }
+        return "redirect:/devis/form"; // Redirection après modification réussie
+    }
     @GetMapping("/api/demandes/modif/{id}")
     @ResponseBody
     public ResponseEntity<DemadeEndInfo> getDemandeInfoForModification(@PathVariable Integer id) {
@@ -78,7 +101,7 @@ public class DevisController {
         }
         
         // Ici, vous appliquez votre logique (Sauvegarde en BDD via vos services)
-        devisService.saveDevis(devisForm,session);
+        devisService.saveDevis(devisForm,session,1);
         return "redirect:/devis/form"; // Redirection après soumission réussie
     }
 

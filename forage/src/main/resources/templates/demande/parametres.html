@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>parametres</title>
+</head>
+<body>
+    <div>
+        <h1>parametres</h1>
+        <table>
+            <thead>
+                <tr>
+                    <th>Type Alerte</th>
+                    <th>Statut 1</th>
+                    <th>Statut 2</th>
+                    <th>duree</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="item : ${parametres}">
+                    <td th:text="${item.typeAlerteModel.name}">Type Alerte</td>
+                    <td th:text="${item.demandeStatusModelStart.status.name}">Statut 1</td>
+                    <td th:text="${item.demandeStatusModelEnd.status.name}">Statut 2</td>
+                    <td th:text="${item.diffMinutes}">Durée</td>
+                </tr>
+            </tbody>
+        </table>
+</body>
+</html>

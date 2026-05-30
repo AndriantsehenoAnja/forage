@@ -12,3 +12,10 @@ CREATE TABLE parametre(
     FOREIGN KEY (status2) REFERENCES status(id),
     FOREIGN KEY (type_alerte_id) REFERENCES type_alerte(id)
 );
+
+CREATE TABLE heureDeTravail (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    depart TIME NOT NULL,
+    fin TIME NOT NULL
+);
+

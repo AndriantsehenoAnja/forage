@@ -15,7 +15,7 @@ import com.forage.Repository.DemandeStatusRepository;
 import com.forage.Repository.StatusRepository;
 import com.forage.Services.ClientService;
 import com.forage.Services.DemandeService;
-
+import com.forage.Services.ParametreService;
 import jakarta.servlet.http.HttpSession;
 
 @Controller
@@ -26,17 +26,29 @@ public class DemandeController {
     private final CommuneRepository communeRepository;
     private final DemandeStatusRepository demandeStatusRepository;
     private final StatusRepository statusRepository;
+    private final ParametreService parametreService;
 
     public DemandeController(DemandeService demandeService, ClientService clientService,
             CommuneRepository communeRepository, DemandeStatusRepository demandeStatusRepository,
-            StatusRepository statusRepository) {
+            StatusRepository statusRepository, ParametreService parametreService) {
         this.demandeService = demandeService;
         this.clientService = clientService;
         this.communeRepository = communeRepository;
         this.demandeStatusRepository = demandeStatusRepository;
         this.statusRepository = statusRepository;
+        this.parametreService = parametreService;
     }
 
+    @GetMapping("/demandes/parametres")
+    public String parametres(@RequestParam("demandeId") Integer id, Model model) {
+        model.addAttribute("parametres", parametreService.getAllAlerteByDemandeId(id));
+        return "demande/parametres";
+    }
+    @GetMapping("/demande/modif/form")
+    public String showDemandeStatusForm(Model model) {
+        model.addAttribute("statuses", statusRepository.findAll());
+        return "devis/modif";
+    }
     @GetMapping("/demandes/details")
     public String details(@RequestParam("demandeId") Integer id, Model model) {
         model.addAttribute("demande", demandeStatusRepository.findByDemandeId(id));

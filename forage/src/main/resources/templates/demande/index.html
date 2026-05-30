@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="/css/styles.css" />
   </head>
   <body>
+    <a href="/demande/modif/form">modifier status demande</a>
     <a href="/demandes/form">Faire une demande</a>
     <a href="/devis/form">Création devis</a>
     <h1>Liste des Demandes</h1>
@@ -41,6 +42,7 @@
             <a th:href="@{/demandes/details(demandeId=${item.id})}"
               >voir detail</a
             >
+            <a th:href="@{/demandes/parametres(demandeId=${item.id})}">voir les parametres</a>
           </td>
         </tr>
       </tbody>

@@ -46,7 +46,7 @@ public class DevisService {
         return devisContenuRepository.findByDevisId(devisId).stream().findFirst().orElse(null);
     }
     @Transactional
-    public void saveDevis(DevisForm devisForm,HttpSession session){
+    public void saveDevis(DevisForm devisForm,HttpSession session,Integer option){
         DevisModel newdevis = new DevisModel();
         DemandeStatusModel demandeStatus = new DemandeStatusModel();
 
@@ -57,17 +57,37 @@ public class DevisService {
                 demandeStatus.setDateAction(devisForm.getDatetime());
                 demandeStatus.setObservations(devisForm.getObservations());
                 demandeStatus.setUser((UserModel) session.getAttribute("user"));
+                newdevis.setTypeDevis(typeDevisRepository.findById(1).orElse(null));
+
                 demandeStatusRepository.save(demandeStatus);
-            } else {    
+            } else if(devisForm.getStatus()==5){
                 demandeStatus.setDemande(demandeRepository.findById(devisForm.getDemande()).orElse(null));
                 demandeStatus.setStatus(statusRepository.findById(5).orElse(null));
                 demandeStatus.setDateAction(devisForm.getDatetime());
                 demandeStatus.setObservations(devisForm.getObservations());
+                demandeStatus.setUser((UserModel) session.getAttribute("user"));
+                newdevis.setTypeDevis(typeDevisRepository.findById(2).orElse(null));
+                demandeStatusRepository.save(demandeStatus);
+            }
+             else if(devisForm.getStatus()==2 && option==1){    
+                demandeStatus.setDemande(demandeRepository.findById(devisForm.getDemande()).orElse(null));
+                demandeStatus.setStatus(statusRepository.findById(5).orElse(null));
+                demandeStatus.setDateAction(devisForm.getDatetime());
+                demandeStatus.setObservations(devisForm.getObservations());
+                demandeStatus.setUser((UserModel) session.getAttribute("user"));
+                newdevis.setTypeDevis(typeDevisRepository.findById(2).orElse(null));
+                demandeStatusRepository.save(demandeStatus);
+            } else if(devisForm.getStatus()==2 && option==2){
+                demandeStatus.setDemande(demandeRepository.findById(devisForm.getDemande()).orElse(null));
+                demandeStatus.setStatus(statusRepository.findById(2).orElse(null));
+                demandeStatus.setDateAction(devisForm.getDatetime());
+                demandeStatus.setObservations(devisForm.getObservations());
+                demandeStatus.setUser((UserModel) session.getAttribute("user"));
+                newdevis.setTypeDevis(typeDevisRepository.findById(1).orElse(null));
                 demandeStatusRepository.save(demandeStatus);
             }
             // Enregistrer le devis
             newdevis.setDemande(demandeRepository.findById(devisForm.getDemande()).orElse(null));
-            newdevis.setTypeDevis(typeDevisRepository.findById(devisForm.getStatus()).orElse(null));
             
             DevisModel savedDevis = devisRepository.save(newdevis);
 
